@@ -49,5 +49,5 @@ const orderForm=document.querySelector('#orderForm');if(orderForm){const error=d
 
 const productNotes = modal?.querySelector('[data-modal-desc]');
 if (productNotes) {
-  productNotes.insertAdjacentHTML('afterend', '<div class="product-notes"><p><span aria-hidden="true">✓</span><b>Production begins after payment confirmation</b></p><p><span aria-hidden="true">✓</span><b>Order timeline:</b> Custom orders typically take up to two weeks</p></div>');
+  productNotes.insertAdjacentHTML('afterend', '<div class="product-notes"><p><span aria-hidden="true">✓</span><b>Made after payment is confirmed.</b></p><p><span aria-hidden="true">✓</span><b>Delivery:</b> Accra takes about 1–3 working days. Other regions take about 2–5 working days after confirmation.</p><p><span aria-hidden="true">✓</span><b>Small changes:</b> For some styles, we can discuss colour, fit or simple adjustments. Tell us what you have in mind.</p></div>');
 }
