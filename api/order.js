@@ -5,16 +5,21 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
-  const { name, email, phone, dress, location, website } = req.body || {};
+  let body = req.body || {};
+  if (typeof body === 'string') {
+    try { body = JSON.parse(body); } catch { body = {}; }
+  }
+
+  const { name, email, phone, dress = '', location = '', recipientName = name, recipientEmail = email, deliveryAddress = location, deliveryLocation = location, deliveryNotes = '', items = [], website } = body;
 
   // Silent honeypot rejection for simple bots.
   if (website) return res.status(200).json({ ok: true });
 
-  if (![name, email, phone, dress, location].every(value => typeof value === 'string' && value.trim())) {
+  if (![name, email, phone, recipientName, recipientEmail, deliveryAddress, deliveryLocation].every(value => typeof value === 'string' && value.trim())) {
     return res.status(400).json({ error: 'Please complete all required fields.' });
   }
 
-  if (!/^\S+@\S+\.\S+$/.test(email) || name.length > 120 || dress.length > 3000 || location.length > 200) {
+  if (!/^\S+@\S+\.\S+$/.test(email.trim()) || !/^\S+@\S+\.\S+$/.test(recipientEmail.trim()) || name.trim().length > 120 || phone.trim().length > 60 || deliveryAddress.trim().length > 500 || deliveryLocation.trim().length > 120) {
     return res.status(400).json({ error: 'Please check the submitted details.' });
   }
 
@@ -22,21 +27,31 @@ export default async function handler(req, res) {
     return res.status(500).json({ error: 'Order email is not configured.' });
   }
 
-  const response = await fetch(RESEND_ENDPOINT, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-      'Content-Type': 'application/json'
-    },
-    body: JSON.stringify({
-      from: process.env.ORDER_FROM_EMAIL,
-      to: [process.env.ORDER_TO_EMAIL],
-      reply_to: email.trim(),
-      subject: `House of Aura order enquiry from ${name.trim()}`,
-      text: `Name: ${name.trim()}\nEmail: ${email.trim()}\nPhone: ${phone.trim()}\nDelivery location: ${location.trim()}\n\nRequest:\n${dress.trim()}`
-    })
-  });
+  let response;
+  let providerResult = {};
+  try {
+    response = await fetch(RESEND_ENDPOINT, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        from: process.env.ORDER_FROM_EMAIL,
+        to: [process.env.ORDER_TO_EMAIL, email.trim(), recipientEmail.trim()],
+        reply_to: email.trim(),
+        subject: `House of Aura order details for ${recipientName.trim()}`,
+        text: `House of Aura order details\n\nBuyer: ${name.trim()}\nBuyer email: ${email.trim()}\nPhone: ${phone.trim()}\nRecipient: ${recipientName.trim()}\nDelivery email: ${recipientEmail.trim()}\nAddress: ${deliveryAddress.trim()}\nCity / region: ${deliveryLocation.trim()}\nDelivery notes: ${deliveryNotes.trim() || 'None'}\n\nItems:\n${items.map(item => `- ${item.name}${item.size ? ` · Size ${item.size}` : ''} · ${item.price}`).join('\n') || dress.trim()}`
+      })
+    });
+    try { providerResult = await response.json(); } catch { /* keep generic error */ }
+  } catch {
+    return res.status(502).json({ error: 'Unable to reach the email service.' });
+  }
 
-  if (!response.ok) return res.status(502).json({ error: 'Unable to deliver order enquiry.' });
+  if (!response.ok) {
+    console.error('Resend order enquiry failed', response.status, providerResult);
+    return res.status(502).json({ error: 'Unable to deliver order enquiry.' });
+  }
   return res.status(200).json({ ok: true });
 }
