@@ -1,7 +1,6 @@
 const products=[
  {id:'nia',name:'Nia',type:'dresses',desc:'Statement silhouette · Occasion',price:'GH₵ 1,000',images:['assets/products/NIA 1.jpg.jpg','assets/products/NIA 2.jpg.jpg','assets/products/NIA3.jpg.jpg']},
- {id:'coral-bloom',name:'Coral Bloom',type:'dresses',desc:'Flattering fit · Ready-to-wear',price:'GH₵ 1',images:['assets/products/CORAL BLOOM 1.jpg','assets/products/CORAL BLOOM 2.jpg']},
- {id:'enyo',name:'Enyo',type:'dresses',desc:'Flattering fit · Ready-to-wear',price:'GH₵ 650',images:['assets/products/ENYO 1.jpg.jpg','assets/products/ENYO 2.jpg.jpg','assets/products/ENYO 3.jpg.jpg']},
+ {id:'enyo',name:'Enyo',type:'dresses',desc:'Flattering fit · Ready-to-wear',price:'GH₵ 1',images:['assets/products/ENYO 1.jpg.jpg','assets/products/ENYO 2.jpg.jpg','assets/products/ENYO 3.jpg.jpg','assets/products/coral-bloom-1.jpg','assets/products/coral-bloom-2.jpg']},
  {id:'patty',name:'Patty',type:'dresses',desc:'Playful detail · Ready-to-wear',price:'GH₵ 600',images:['assets/products/PATTY 1.jpg.jpg','assets/products/PATTY 2.jpg.jpg','assets/products/PATTY 3.jpg.jpg']},
  {id:'joan',name:'Joan',type:'occasion',desc:'Elegant movement · Occasion',price:'GH₵ 1,200',images:['assets/products/JOAN 1.jpg.jpg','assets/products/JOAN 2.jpg.jpg']},
  {id:'malaika',name:'Malaika',type:'occasion',desc:'Feminine ease · Occasion',price:'GH₵ 700',images:['assets/products/MALAIKA 1.jpg.jpg','assets/products/MALAIKA 2.jpg.jpg']},
