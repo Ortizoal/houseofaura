@@ -508,10 +508,6 @@ async function handleSignupSubmit(form, messageEl, event) {
   }
 }
 
-const footerSignupForm = document.querySelector('[data-signup-form]');
-const footerSignupMessage = document.querySelector('[data-signup-message]');
-footerSignupForm?.addEventListener('submit', e => handleSignupSubmit(footerSignupForm, footerSignupMessage, e));
-
 const headerSignupForm = signupModal.querySelector('[data-header-signup-form]');
 const headerSignupMessage = signupModal.querySelector('[data-header-signup-message]');
 document.querySelector('[data-signup-open]').addEventListener('click', () => {

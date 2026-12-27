@@ -811,7 +811,7 @@ footer {
   color: #fff;
   padding: 64px var(--section-x) 24px;
   display: grid;
-  grid-template-columns: 1.6fr 1fr 1fr 1.6fr;
+  grid-template-columns: 2fr 1fr 1fr;
   gap: 44px;
 }
 
@@ -844,37 +844,6 @@ footer > div:not(.footer-brand):not(.footer-bottom) a {
   color: #dce5dc;
   font-size: 13px;
   margin: 0 0 12px;
-}
-
-.footer-signup p {
-  color: #c2d2c3;
-  font-size: 13px;
-  margin: 0 0 12px;
-}
-
-.signup-row {
-  display: flex;
-  gap: 8px;
-}
-
-.signup-row input {
-  min-width: 0;
-  flex: 1;
-  color: #fff;
-  border: 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.35);
-  background: transparent;
-  padding: 12px 0;
-  font: 15px 'DM Sans', sans-serif;
-}
-
-.signup-row input::placeholder {
-  color: rgba(255, 255, 255, 0.65);
-}
-
-.signup-row .button {
-  padding: 12px 16px;
-  gap: 10px;
 }
 
 .signup-message {
