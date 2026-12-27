@@ -486,10 +486,12 @@ const signupOpenBtn = document.querySelector('[data-signup-open]');
 const authView = signupModal.querySelector('[data-auth-view]');
 const accountView = signupModal.querySelector('[data-account-view]');
 const authHeading = signupModal.querySelector('[data-auth-heading]');
+const authSubtitle = signupModal.querySelector('[data-auth-subtitle]');
 const authTabs = signupModal.querySelectorAll('[data-auth-tab]');
 const headerSignupForm = signupModal.querySelector('[data-header-signup-form]');
 const loginForm = signupModal.querySelector('[data-login-form]');
 const authMessage = signupModal.querySelector('[data-header-signup-message]');
+const accountAvatar = signupModal.querySelector('[data-account-avatar]');
 const accountGreeting = signupModal.querySelector('[data-account-greeting]');
 const accountEmail = signupModal.querySelector('[data-account-email]');
 const accountMessage = signupModal.querySelector('[data-account-message]');
@@ -502,6 +504,13 @@ function setAuthMessage(el, text, { isError = false } = {}) {
   el.classList.toggle('is-error', isError);
 }
 
+function getInitials(name) {
+  const parts = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (!parts.length) return 'HA';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
 function switchAuthTab(mode) {
   const isLogin = mode === 'login';
   authTabs.forEach(tab => {
@@ -511,9 +520,25 @@ function switchAuthTab(mode) {
   });
   headerSignupForm.hidden = isLogin;
   loginForm.hidden = !isLogin;
-  authHeading.textContent = isLogin ? 'Welcome back.' : 'Create your account.';
+  authHeading.textContent = isLogin ? 'Welcome back' : 'Create your account';
+  if (authSubtitle) {
+    authSubtitle.textContent = isLogin
+      ? 'Log in to pick up where you left off and check out faster.'
+      : 'Save your details for faster checkout and early access to new drops.';
+  }
   setAuthMessage(authMessage, '');
 }
+
+signupModal.querySelectorAll('[data-toggle-password]').forEach(btn => {
+  btn.addEventListener('click', () => {
+    const input = btn.closest('.password-field')?.querySelector('input');
+    if (!input) return;
+    const showing = input.type === 'text';
+    input.type = showing ? 'password' : 'text';
+    btn.textContent = showing ? 'Show' : 'Hide';
+    btn.setAttribute('aria-label', showing ? 'Show password' : 'Hide password');
+  });
+});
 
 function renderAccountState() {
   const signedIn = Boolean(currentUser);
@@ -524,6 +549,7 @@ function renderAccountState() {
 
   if (signedIn) {
     const firstName = currentUser.name.split(/\s+/)[0] || currentUser.name;
+    if (accountAvatar) accountAvatar.textContent = getInitials(currentUser.name);
     accountGreeting.textContent = `Welcome back, ${firstName}.`;
     accountEmail.textContent = currentUser.email;
 
