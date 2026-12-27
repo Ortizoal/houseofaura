@@ -3,5 +3,8 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "House of Aura ready-to-wear storefront with Paystack checkout and Resend email notifications."
+  "description": "House of Aura ready-to-wear storefront with Paystack checkout and Resend email notifications.",
+  "dependencies": {
+    "@neondatabase/serverless": "^1.2.2"
+  }
 }

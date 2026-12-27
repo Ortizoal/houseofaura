@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css" />
+  <link rel="stylesheet" href="/styles.css?v=3" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -271,25 +271,49 @@
     </div>
   </dialog>
 
-  <!-- Newsletter Signup Dialog -->
+  <!-- Account Dialog (Sign up / Log in / Account) -->
   <dialog class="modal-dialog signup-dialog" id="signupModal" closedby="any" aria-labelledby="signup-title">
     <div class="signup-card">
-      <button class="dialog-close" type="button" data-dialog-close aria-label="Close signup">×</button>
-      <p class="section-kicker">The Inner Circle</p>
-      <h2 id="signup-title">Stay in your aura.</h2>
-      <p>Sign up for new drops, styling notes and first access to the House of Aura edit.</p>
-      <form data-header-signup-form>
-        <label class="honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
-        <label class="sr-only" for="header-signup-email">Email address</label>
-        <div class="signup-input-row">
-          <input id="header-signup-email" name="email" type="email" placeholder="Your email address" required autocomplete="email" autofocus />
-          <button class="button button-dark" type="submit">Join <span aria-hidden="true">→</span></button>
+      <button class="dialog-close" type="button" data-dialog-close aria-label="Close account dialog">×</button>
+
+      <!-- Auth view (shown when signed out) -->
+      <div data-auth-view>
+        <p class="section-kicker">House of Aura Account</p>
+        <h2 id="signup-title" data-auth-heading>Create your account.</h2>
+        <div class="auth-tabs" role="tablist" aria-label="Account options">
+          <button class="auth-tab active" type="button" role="tab" aria-selected="true" data-auth-tab="signup">Sign up</button>
+          <button class="auth-tab" type="button" role="tab" aria-selected="false" data-auth-tab="login">Log in</button>
         </div>
+
+        <form class="auth-form" data-header-signup-form>
+          <label class="honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
+          <label>Full name<input name="name" type="text" placeholder="Your full name" required maxlength="100" autocomplete="name" /></label>
+          <label>Email address<input name="email" type="email" placeholder="you@example.com" required maxlength="254" autocomplete="email" /></label>
+          <label>Password<input name="password" type="password" placeholder="At least 8 characters" required minlength="8" maxlength="128" autocomplete="new-password" /></label>
+          <button class="button button-dark" type="submit">Create account <span aria-hidden="true">→</span></button>
+        </form>
+
+        <form class="auth-form" data-login-form hidden>
+          <label>Email address<input name="email" type="email" placeholder="you@example.com" required maxlength="254" autocomplete="email" /></label>
+          <label>Password<input name="password" type="password" placeholder="Your password" required maxlength="128" autocomplete="current-password" /></label>
+          <button class="button button-dark" type="submit">Log in <span aria-hidden="true">→</span></button>
+        </form>
+
         <p class="signup-message" data-header-signup-message role="status"></p>
-      </form>
+      </div>
+
+      <!-- Signed-in view -->
+      <div class="account-profile" data-account-view hidden>
+        <p class="section-kicker">Your account</p>
+        <h2 data-account-greeting>Welcome back.</h2>
+        <p class="account-email" data-account-email></p>
+        <p class="account-note">Your details will be ready automatically when you check out.</p>
+        <button class="button button-dark" type="button" data-logout-btn>Log out <span aria-hidden="true">→</span></button>
+        <p class="signup-message" data-account-message role="status"></p>
+      </div>
     </div>
   </dialog>
 
-  <script type="module" src="/script.js"></script>
+  <script type="module" src="/script.js?v=3"></script>
 </body>
 </html>

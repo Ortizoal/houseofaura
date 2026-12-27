@@ -10,6 +10,8 @@ Ready-to-wear storefront for House of Aura built with vanilla HTML, CSS, ES modu
 - `api/paystack/initialize.js` — Validates cart & delivery details, computes totals strictly server-side from `lib/products.js`, and initializes Paystack
 - `api/paystack/webhook.js` — Verifies Paystack HMAC-SHA512 signatures on `charge.success` and sends store + buyer confirmation emails
 - `api/paystack/verify.js` — Verifies transaction status on redirect back from Paystack
+- `api/auth/signup.js`, `api/auth/login.js`, `api/auth/logout.js`, `api/auth/me.js` — User accounts backed by **Neon PostgreSQL** (`scrypt` password hashing + `HttpOnly` SHA-256-hashed sessions)
+- `lib/db.js`, `lib/auth.js`, `sql/schema.sql` — Neon serverless client, auth helpers, and database schema
 - `api/order.js` — Hardened manual order enquiry endpoint (sends strictly to `ORDER_TO_EMAIL`)
 - `api/welcome.js` — Newsletter welcome email endpoint
 - `assets/products/` — Normalized compressed product images
@@ -23,10 +25,17 @@ Note: The two **Enyo** entries are intentionally separate products with identica
 - `id: 'enyo'` — 3 photos (`enyo-1.jpg`..`enyo-3.jpg`), `GH₵ 650`
 - `id: 'enyo-coral-bloom'` — 2 red dress photos (`coral-bloom-1.jpg`, `coral-bloom-2.jpg`), currently `GH₵ 1` (temporary testing price — update before launch)
 
+## Neon Database Setup (Accounts & Login)
+
+1. In your **Neon** dashboard (or via Vercel's **Storage → Neon** integration), create a database and copy its pooled connection string.
+2. Add it to Vercel environment variables as `DATABASE_URL` (Production + Preview).
+3. Tables (`users` and `sessions`) are created automatically on the first signup/login request. You can also run `sql/schema.sql` manually in the Neon SQL Editor.
+
 ## Environment Variables
 
 Copy `.env.example` to `.env` for local testing and configure the same variables in Vercel:
 
+- `DATABASE_URL`
 - `PAYSTACK_SECRET_KEY`
 - `RESEND_API_KEY`
 - `ORDER_TO_EMAIL`

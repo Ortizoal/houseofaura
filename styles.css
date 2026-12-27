@@ -1319,47 +1319,116 @@ dialog::backdrop {
   margin: 0;
 }
 
-/* Signup dialog */
+/* Account dialog (Sign up / Log in / Account) */
+.signup-icon.is-signed-in::after {
+  content: '';
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--green);
+  border: 2px solid var(--cream);
+}
+
 .signup-card {
   position: relative;
-  width: min(490px, calc(100vw - 24px));
+  width: min(460px, calc(100vw - 24px));
   background: #fff;
-  padding: 40px;
+  padding: 38px 36px;
 }
 
 .signup-card h2 {
-  font: 500 40px/1.08 'Playfair Display', Georgia, serif;
-  margin: 0 0 12px;
+  font: 500 34px/1.1 'Playfair Display', Georgia, serif;
+  margin: 0 0 18px;
 }
 
-.signup-card > p:not(.section-kicker) {
+.auth-tabs {
+  display: flex;
+  gap: 20px;
+  border-bottom: 1px solid var(--line);
+  margin-bottom: 22px;
+}
+
+.auth-tab {
+  border: 0;
+  background: transparent;
+  padding: 0 0 10px;
+  font: 600 12px/1.2 'DM Sans', sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--muted);
-  line-height: 1.7;
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+}
+
+.auth-tab.active {
+  color: var(--green);
+  border-bottom-color: var(--green);
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-form[hidden] {
+  display: none;
+}
+
+.auth-form label {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.auth-form input {
+  width: 100%;
+  display: block;
+  margin-top: 6px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  background: #fff;
+  color: var(--ink);
+  font: 15px/1.4 'DM Sans', sans-serif;
+}
+
+.auth-form .button {
+  margin-top: 4px;
+  width: 100%;
+}
+
+.account-email {
+  color: var(--green);
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+.account-note {
+  color: var(--muted);
+  font-size: 14px;
+  line-height: 1.6;
   margin: 0 0 22px;
 }
 
-.signup-input-row {
-  display: flex;
-  gap: 8px;
-}
-
-.signup-input-row input {
-  min-width: 0;
-  flex: 1;
-  border: 0;
-  border-bottom: 1px solid var(--line);
-  padding: 12px 0;
-  font: 15px 'DM Sans', sans-serif;
-}
-
-.signup-input-row .button {
-  padding: 12px 16px;
-  gap: 10px;
+.account-profile .button {
+  width: 100%;
 }
 
 .signup-card .signup-message {
   color: var(--green);
-  font-weight: 600;
+  font-weight: 500;
+  font-size: 13px;
+  margin: 14px 0 0;
+  min-height: 18px;
+}
+
+.signup-card .signup-message.is-error {
+  color: var(--danger);
 }
 
 /* Toast notification */

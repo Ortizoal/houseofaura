@@ -481,40 +481,167 @@ checkoutForm.addEventListener('submit', async e => {
   }
 });
 
-// Newsletter signup handlers
-async function handleSignupSubmit(form, messageEl, event) {
-  event.preventDefault();
-  const submitBtn = form.querySelector('button[type="submit"]');
-  if (submitBtn.disabled) return;
+// Account (Sign up / Log in / Log out via Neon DB)
+const signupOpenBtn = document.querySelector('[data-signup-open]');
+const authView = signupModal.querySelector('[data-auth-view]');
+const accountView = signupModal.querySelector('[data-account-view]');
+const authHeading = signupModal.querySelector('[data-auth-heading]');
+const authTabs = signupModal.querySelectorAll('[data-auth-tab]');
+const headerSignupForm = signupModal.querySelector('[data-header-signup-form]');
+const loginForm = signupModal.querySelector('[data-login-form]');
+const authMessage = signupModal.querySelector('[data-header-signup-message]');
+const accountGreeting = signupModal.querySelector('[data-account-greeting]');
+const accountEmail = signupModal.querySelector('[data-account-email]');
+const accountMessage = signupModal.querySelector('[data-account-message]');
+const logoutBtn = signupModal.querySelector('[data-logout-btn]');
 
-  submitBtn.disabled = true;
-  messageEl.textContent = 'Sending your welcome note…';
+let currentUser = null;
 
-  const data = Object.fromEntries(new FormData(form));
-  try {
-    const response = await fetch('/api/welcome', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(data)
-    });
-    const result = await response.json();
-    if (!response.ok) throw new Error(result.error || 'Please try again.');
-    messageEl.textContent = 'You’re on the list — welcome to the House.';
-    form.reset();
-  } catch (error) {
-    messageEl.textContent = error.message || 'Please try again.';
-  } finally {
-    submitBtn.disabled = false;
+function setAuthMessage(el, text, { isError = false } = {}) {
+  el.textContent = text;
+  el.classList.toggle('is-error', isError);
+}
+
+function switchAuthTab(mode) {
+  const isLogin = mode === 'login';
+  authTabs.forEach(tab => {
+    const active = tab.dataset.authTab === mode;
+    tab.classList.toggle('active', active);
+    tab.setAttribute('aria-selected', String(active));
+  });
+  headerSignupForm.hidden = isLogin;
+  loginForm.hidden = !isLogin;
+  authHeading.textContent = isLogin ? 'Welcome back.' : 'Create your account.';
+  setAuthMessage(authMessage, '');
+}
+
+function renderAccountState() {
+  const signedIn = Boolean(currentUser);
+  signupOpenBtn.classList.toggle('is-signed-in', signedIn);
+  signupOpenBtn.setAttribute('aria-label', signedIn ? `Account (${currentUser.name})` : 'Sign up or log in');
+  authView.hidden = signedIn;
+  accountView.hidden = !signedIn;
+
+  if (signedIn) {
+    const firstName = currentUser.name.split(/\s+/)[0] || currentUser.name;
+    accountGreeting.textContent = `Welcome back, ${firstName}.`;
+    accountEmail.textContent = currentUser.email;
+
+    // Pre-fill empty checkout fields for convenience.
+    if (checkoutForm.elements.name && !checkoutForm.elements.name.value) {
+      checkoutForm.elements.name.value = currentUser.name;
+    }
+    if (checkoutForm.elements.email && !checkoutForm.elements.email.value) {
+      checkoutForm.elements.email.value = currentUser.email;
+    }
   }
 }
 
-const headerSignupForm = signupModal.querySelector('[data-header-signup-form]');
-const headerSignupMessage = signupModal.querySelector('[data-header-signup-message]');
-document.querySelector('[data-signup-open]').addEventListener('click', () => {
-  headerSignupMessage.textContent = '';
+async function fetchCurrentUser() {
+  try {
+    const response = await fetch('/api/auth/me', { credentials: 'same-origin' });
+    if (!response.ok) return;
+    const result = await response.json();
+    currentUser = result.user || null;
+    renderAccountState();
+  } catch {
+    // Keep signed-out UI on network error.
+  }
+}
+
+authTabs.forEach(tab => {
+  tab.addEventListener('click', () => switchAuthTab(tab.dataset.authTab));
+});
+
+signupOpenBtn.addEventListener('click', () => {
+  setAuthMessage(authMessage, '');
+  setAuthMessage(accountMessage, '');
+  if (!currentUser) switchAuthTab('signup');
+  renderAccountState();
   signupModal.showModal();
 });
-headerSignupForm?.addEventListener('submit', e => handleSignupSubmit(headerSignupForm, headerSignupMessage, e));
+
+headerSignupForm?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const submitBtn = headerSignupForm.querySelector('button[type="submit"]');
+  if (submitBtn.disabled) return;
+  submitBtn.disabled = true;
+  const originalLabel = submitBtn.innerHTML;
+  submitBtn.textContent = 'Creating account…';
+  setAuthMessage(authMessage, '');
+
+  const data = Object.fromEntries(new FormData(headerSignupForm));
+  try {
+    const response = await fetch('/api/auth/signup', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(data)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Unable to create account.');
+    currentUser = result.user;
+    headerSignupForm.reset();
+    renderAccountState();
+    setAuthMessage(
+      accountMessage,
+      result.welcomeEmailSent
+        ? 'Account created! We also sent a welcome email.'
+        : 'Account created! You’re now signed in.'
+    );
+  } catch (error) {
+    setAuthMessage(authMessage, error.message || 'Please try again.', { isError: true });
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalLabel;
+  }
+});
+
+loginForm?.addEventListener('submit', async e => {
+  e.preventDefault();
+  const submitBtn = loginForm.querySelector('button[type="submit"]');
+  if (submitBtn.disabled) return;
+  submitBtn.disabled = true;
+  const originalLabel = submitBtn.innerHTML;
+  submitBtn.textContent = 'Logging in…';
+  setAuthMessage(authMessage, '');
+
+  const data = Object.fromEntries(new FormData(loginForm));
+  try {
+    const response = await fetch('/api/auth/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'same-origin',
+      body: JSON.stringify(data)
+    });
+    const result = await response.json();
+    if (!response.ok) throw new Error(result.error || 'Unable to log in.');
+    currentUser = result.user;
+    loginForm.reset();
+    renderAccountState();
+    setAuthMessage(accountMessage, 'You’re signed in.');
+  } catch (error) {
+    setAuthMessage(authMessage, error.message || 'Please try again.', { isError: true });
+  } finally {
+    submitBtn.disabled = false;
+    submitBtn.innerHTML = originalLabel;
+  }
+});
+
+logoutBtn?.addEventListener('click', async () => {
+  logoutBtn.disabled = true;
+  try {
+    await fetch('/api/auth/logout', { method: 'POST', credentials: 'same-origin' });
+    currentUser = null;
+    switchAuthTab('login');
+    renderAccountState();
+    setAuthMessage(authMessage, 'You’ve been logged out.');
+  } catch {
+    setAuthMessage(accountMessage, 'Unable to log out right now.', { isError: true });
+  } finally {
+    logoutBtn.disabled = false;
+  }
+});
 
 // Mobile menu & view navigation
 function closeMobileMenu() {
@@ -626,6 +753,7 @@ if (initialPath === 'contact') {
 renderProducts('all');
 updateCartUI();
 checkPaymentCallback();
+fetchCurrentUser();
 
 // Load hero reel lazily on capable connections only
 window.addEventListener('load', () => {
