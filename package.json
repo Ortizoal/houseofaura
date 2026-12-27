@@ -1,0 +1,7 @@
+{
+  "name": "house-of-aura",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "House of Aura ready-to-wear storefront with Paystack checkout and Resend email notifications."
+}

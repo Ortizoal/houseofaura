@@ -1,57 +1,81 @@
-const RESEND_ENDPOINT = 'https://api.resend.com/emails';
+import { formatPrice, getProductById } from '../lib/products.js';
+import { sendEmail } from '../lib/email.js';
+import { cleanText, isValidEmail, parseJsonBody } from '../lib/http.js';
 
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method not allowed' });
+    res.setHeader('Allow', 'POST');
+    return res.status(405).json({ error: 'Method not allowed.' });
   }
 
-  let body = req.body || {};
-  if (typeof body === 'string') {
-    try { body = JSON.parse(body); } catch { body = {}; }
+  const body = parseJsonBody(req);
+  if (!body) {
+    return res.status(400).json({ error: 'Invalid request body.' });
   }
-
-  const { name, email, phone, dress = '', location = '', recipientName = name, recipientEmail = email, deliveryAddress = location, deliveryLocation = location, deliveryNotes = '', items = [], website } = body;
 
   // Silent honeypot rejection for simple bots.
-  if (website) return res.status(200).json({ ok: true });
-
-  if (![name, email, phone, recipientName, recipientEmail, deliveryAddress, deliveryLocation].every(value => typeof value === 'string' && value.trim())) {
-    return res.status(400).json({ error: 'Please complete all required fields.' });
+  if (body.website) {
+    return res.status(200).json({ ok: true });
   }
 
-  if (!/^\S+@\S+\.\S+$/.test(email.trim()) || !/^\S+@\S+\.\S+$/.test(recipientEmail.trim()) || name.trim().length > 120 || phone.trim().length > 60 || deliveryAddress.trim().length > 500 || deliveryLocation.trim().length > 120) {
-    return res.status(400).json({ error: 'Please check the submitted details.' });
+  const name = cleanText(body.name, 120);
+  const email = cleanText(body.email, 254).toLowerCase();
+  const phone = cleanText(body.phone, 40);
+  const deliveryAddress = cleanText(body.deliveryAddress || body.location, 500);
+  const deliveryLocation = cleanText(body.deliveryLocation || body.location, 120);
+  const deliveryNotes = cleanText(body.deliveryNotes, 500);
+  const message = cleanText(body.message || body.dress, 2000);
+
+  if (!name || !email || !phone || !deliveryLocation) {
+    return res.status(400).json({ error: 'Please complete all required fields.' });
+  }
+  if (!isValidEmail(email)) {
+    return res.status(400).json({ error: 'Please enter a valid email address.' });
   }
 
   if (!process.env.RESEND_API_KEY || !process.env.ORDER_TO_EMAIL || !process.env.ORDER_FROM_EMAIL) {
     return res.status(500).json({ error: 'Order email is not configured.' });
   }
 
-  let response;
-  let providerResult = {};
-  try {
-    response = await fetch(RESEND_ENDPOINT, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify({
-        from: process.env.ORDER_FROM_EMAIL,
-        to: [process.env.ORDER_TO_EMAIL, email.trim(), recipientEmail.trim()],
-        reply_to: email.trim(),
-        subject: `House of Aura order details for ${recipientName.trim()}`,
-        text: `House of Aura order details\n\nBuyer: ${name.trim()}\nBuyer email: ${email.trim()}\nPhone: ${phone.trim()}\nRecipient: ${recipientName.trim()}\nDelivery email: ${recipientEmail.trim()}\nAddress: ${deliveryAddress.trim()}\nCity / region: ${deliveryLocation.trim()}\nDelivery notes: ${deliveryNotes.trim() || 'None'}\n\nItems:\n${items.map(item => `- ${item.name}${item.size ? ` · Size ${item.size}` : ''} · ${item.price}`).join('\n') || dress.trim()}`
-      })
-    });
-    try { providerResult = await response.json(); } catch { /* keep generic error */ }
-  } catch {
-    return res.status(502).json({ error: 'Unable to reach the email service.' });
+  const itemLines = [];
+  if (Array.isArray(body.items)) {
+    for (const raw of body.items.slice(0, 50)) {
+      if (!raw || typeof raw !== 'object') continue;
+      const product = getProductById(raw.id);
+      if (product) {
+        const size = cleanText(String(raw.size || ''), 16);
+        const qty = Number.isInteger(Number(raw.quantity)) ? Math.max(1, Math.min(20, Number(raw.quantity))) : 1;
+        itemLines.push(`- ${product.name} (${product.id})${size ? ` · Size ${size}` : ''} × ${qty} · ${formatPrice(product.priceGhs * qty)}`);
+      }
+    }
   }
 
-  if (!response.ok) {
-    console.error('Resend order enquiry failed', response.status, providerResult);
+  const text = [
+    'House of Aura — Order Enquiry',
+    '',
+    `Name: ${name}`,
+    `Email: ${email}`,
+    `Phone: ${phone}`,
+    `Address: ${deliveryAddress || 'Not provided'}`,
+    `City / region: ${deliveryLocation}`,
+    `Delivery notes: ${deliveryNotes || 'None'}`,
+    '',
+    itemLines.length ? `Items:\n${itemLines.join('\n')}` : `Enquiry:\n${message || 'None'}`
+  ].join('\n');
+
+  try {
+    // Send strictly to the store inbox — never relay emails to arbitrary user-supplied addresses.
+    await sendEmail({
+      from: process.env.ORDER_FROM_EMAIL,
+      to: [process.env.ORDER_TO_EMAIL],
+      replyTo: email,
+      subject: `House of Aura order enquiry from ${name}`,
+      text
+    });
+  } catch (error) {
+    console.error('Order enquiry email failed', error.message);
     return res.status(502).json({ error: 'Unable to deliver order enquiry.' });
   }
+
   return res.status(200).json({ ok: true });
 }
