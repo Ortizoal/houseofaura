@@ -887,6 +887,12 @@ footer > div:not(.footer-brand):not(.footer-bottom) a {
   font-size: 11px;
 }
 
+.footer-bottom a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
 /* Section views */
 body.section-view main > * {
   display: none;
