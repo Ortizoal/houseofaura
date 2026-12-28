@@ -18,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=5" />
+  <link rel="stylesheet" href="/styles.css?v=6" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -57,10 +57,12 @@
     </nav>
     <div class="header-actions">
       <button class="signup-icon" type="button" data-signup-open aria-label="Sign up for House of Aura">
-        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <svg class="signup-icon-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <circle cx="12" cy="8" r="3.5"></circle>
           <path d="M5.5 20c.7-3.4 3-5.2 6.5-5.2s5.8 1.8 6.5 5.2"></path>
         </svg>
+        <span class="header-avatar" data-header-avatar aria-hidden="true" hidden>HA</span>
+        <span class="header-user-name" data-header-user-name hidden></span>
       </button>
       <button class="cart-button" type="button" data-cart-open aria-label="Open cart">
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -320,8 +322,23 @@
         <!-- Signed-in view -->
         <div class="account-profile" data-account-view hidden>
           <div class="account-avatar" data-account-avatar aria-hidden="true">HA</div>
+          <span class="account-status-badge">Signed in</span>
           <h2 data-account-greeting>Welcome back.</h2>
           <p class="account-email" data-account-email></p>
+          <dl class="account-details">
+            <div class="account-detail-row">
+              <dt>Full name</dt>
+              <dd data-account-name>—</dd>
+            </div>
+            <div class="account-detail-row">
+              <dt>Email</dt>
+              <dd data-account-detail-email>—</dd>
+            </div>
+            <div class="account-detail-row">
+              <dt>Member since</dt>
+              <dd data-account-member-since>—</dd>
+            </div>
+          </dl>
           <p class="account-note">Your name and email will fill in automatically whenever you check out.</p>
           <button class="button button-dark" type="button" data-dialog-close>Continue shopping <span aria-hidden="true">→</span></button>
           <button class="account-logout-link" type="button" data-logout-btn>Log out</button>
@@ -331,6 +348,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="/script.js?v=5"></script>
+  <script type="module" src="/script.js?v=6"></script>
 </body>
 </html>

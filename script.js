@@ -483,6 +483,8 @@ checkoutForm.addEventListener('submit', async e => {
 
 // Account (Sign up / Log in / Log out via Neon DB)
 const signupOpenBtn = document.querySelector('[data-signup-open]');
+const headerAvatar = signupOpenBtn.querySelector('[data-header-avatar]');
+const headerUserName = signupOpenBtn.querySelector('[data-header-user-name]');
 const authView = signupModal.querySelector('[data-auth-view]');
 const accountView = signupModal.querySelector('[data-account-view]');
 const authHeading = signupModal.querySelector('[data-auth-heading]');
@@ -494,6 +496,9 @@ const authMessage = signupModal.querySelector('[data-header-signup-message]');
 const accountAvatar = signupModal.querySelector('[data-account-avatar]');
 const accountGreeting = signupModal.querySelector('[data-account-greeting]');
 const accountEmail = signupModal.querySelector('[data-account-email]');
+const accountName = signupModal.querySelector('[data-account-name]');
+const accountDetailEmail = signupModal.querySelector('[data-account-detail-email]');
+const accountMemberSince = signupModal.querySelector('[data-account-member-since]');
 const accountMessage = signupModal.querySelector('[data-account-message]');
 const logoutBtn = signupModal.querySelector('[data-logout-btn]');
 
@@ -540,6 +545,13 @@ signupModal.querySelectorAll('[data-toggle-password]').forEach(btn => {
   });
 });
 
+function formatMemberSince(value) {
+  if (!value) return '—';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '—';
+  return new Intl.DateTimeFormat('en-GH', { month: 'long', year: 'numeric' }).format(date);
+}
+
 function renderAccountState() {
   const signedIn = Boolean(currentUser);
   signupOpenBtn.classList.toggle('is-signed-in', signedIn);
@@ -549,9 +561,23 @@ function renderAccountState() {
 
   if (signedIn) {
     const firstName = currentUser.name.split(/\s+/)[0] || currentUser.name;
-    if (accountAvatar) accountAvatar.textContent = getInitials(currentUser.name);
-    accountGreeting.textContent = `Welcome back, ${firstName}.`;
+    const initials = getInitials(currentUser.name);
+
+    if (headerAvatar) {
+      headerAvatar.textContent = initials;
+      headerAvatar.hidden = false;
+    }
+    if (headerUserName) {
+      headerUserName.textContent = firstName;
+      headerUserName.hidden = false;
+    }
+
+    if (accountAvatar) accountAvatar.textContent = initials;
+    accountGreeting.textContent = currentUser.name;
     accountEmail.textContent = currentUser.email;
+    if (accountName) accountName.textContent = currentUser.name;
+    if (accountDetailEmail) accountDetailEmail.textContent = currentUser.email;
+    if (accountMemberSince) accountMemberSince.textContent = formatMemberSince(currentUser.createdAt);
 
     // Pre-fill empty checkout fields for convenience.
     if (checkoutForm.elements.name && !checkoutForm.elements.name.value) {
@@ -559,6 +585,12 @@ function renderAccountState() {
     }
     if (checkoutForm.elements.email && !checkoutForm.elements.email.value) {
       checkoutForm.elements.email.value = currentUser.email;
+    }
+  } else {
+    if (headerAvatar) headerAvatar.hidden = true;
+    if (headerUserName) {
+      headerUserName.textContent = '';
+      headerUserName.hidden = true;
     }
   }
 }
