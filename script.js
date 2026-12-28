@@ -249,7 +249,7 @@ function renderProducts(filter = 'all') {
   grid.innerHTML = visible
     .map(
       p => `
-      <article class="product-card" data-product-id="${p.id}" tabindex="0" role="button" aria-label="View ${p.name} details — ${formatPrice(p.priceGhs)}">
+      <article class="product-card" data-product-id="${p.id}" tabindex="0" role="button">
         ${createSlidesHTML(p, { defer: true })}
         <div class="product-info">
           <h3>${p.name}</h3>

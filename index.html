@@ -3,32 +3,64 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="House of Aura is a ready-to-wear brand for women who love feminine, playful and flattering pieces. Shop elegant dresses and everyday statement styles." />
+  <meta name="description" content="House of Aura is a feminine ready-to-wear fashion brand in Accra, Ghana. Shop flattering everyday and occasion dresses with nationwide delivery." />
+  <meta name="keywords" content="House of Aura, House of Aura Ghana, ready-to-wear dresses Ghana, women's fashion Accra, occasion dresses Ghana, feminine dresses Accra" />
+  <meta name="robots" content="index, follow" />
   <meta name="theme-color" content="#0b6435" />
-  <meta property="og:title" content="House of Aura | Feminine Ready-to-Wear" />
-  <meta property="og:description" content="Embrace your aura and femininity with House of Aura." />
-  <meta property="og:image" content="https://houseofaura.com/assets/main.jpg" />
+  <link rel="canonical" href="https://www.houseofaura.online/" />
+  <meta property="og:site_name" content="House of Aura" />
+  <meta property="og:locale" content="en_GH" />
+  <meta property="og:url" content="https://www.houseofaura.online/" />
+  <meta property="og:title" content="House of Aura | Feminine Ready-to-Wear in Ghana" />
+  <meta property="og:description" content="Shop feminine, playful and flattering ready-to-wear dresses from House of Aura. Fast delivery across Accra and Ghana." />
+  <meta property="og:image" content="https://www.houseofaura.online/assets/main.jpg" />
+  <meta property="og:image:alt" content="House of Aura feminine ready-to-wear collection" />
   <meta property="og:type" content="website" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="House of Aura | Feminine Ready-to-Wear" />
+  <meta name="twitter:title" content="House of Aura | Feminine Ready-to-Wear in Ghana" />
   <meta name="twitter:description" content="Feminine, playful and flattering ready-to-wear pieces from House of Aura." />
-  <meta name="twitter:image" content="https://houseofaura.com/assets/main.jpg" />
-  <title>House of Aura | Feminine Ready-to-Wear</title>
+  <meta name="twitter:image" content="https://www.houseofaura.online/assets/main.jpg" />
+  <title>House of Aura | Feminine Ready-to-Wear in Ghana</title>
   <link rel="icon" type="image/jpeg" href="/assets/favicon.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/styles.css?v=6" />
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/styles.css?v=7" />
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
-    "@type": "ClothingStore",
-    "name": "House of Aura",
-    "description": "Feminine, playful and flattering ready-to-wear pieces for women.",
-    "telephone": "+233507841889",
-    "email": "jessicaxr198@gmail.com",
-    "sameAs": ["https://www.tiktok.com/@house_of_aura1"],
-    "areaServed": "GH"
+    "@graph": [
+      {
+        "@type": "ClothingStore",
+        "@id": "https://www.houseofaura.online/#store",
+        "name": "House of Aura",
+        "url": "https://www.houseofaura.online/",
+        "image": "https://www.houseofaura.online/assets/main.jpg",
+        "description": "Feminine, playful and flattering ready-to-wear pieces for women in Ghana.",
+        "telephone": "+233507841889",
+        "email": "jessicaxr198@gmail.com",
+        "priceRange": "GH₵ 400 - GH₵ 1,200",
+        "currenciesAccepted": "GHS",
+        "paymentAccepted": "Mobile Money, Credit Card, Paystack",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Accra",
+          "addressCountry": "GH"
+        },
+        "sameAs": ["https://www.tiktok.com/@house_of_aura1"],
+        "areaServed": "GH"
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://www.houseofaura.online/#website",
+        "url": "https://www.houseofaura.online/",
+        "name": "House of Aura",
+        "inLanguage": "en-GH",
+        "publisher": {
+          "@id": "https://www.houseofaura.online/#store"
+        }
+      }
+    ]
   }
   </script>
 </head>
@@ -45,7 +77,7 @@
 
   <header class="site-header">
     <button class="menu-btn" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="mobileMenu" data-menu>☰</button>
-    <a href="/" class="brand" data-nav-view="home" aria-label="House of Aura home">
+    <a href="/" class="brand" data-nav-view="home" aria-label="HOA House of Aura home">
       <span class="brand-mark">HOA</span>
       <span>HOUSE OF AURA</span>
     </a>
@@ -64,12 +96,14 @@
         <span class="header-avatar" data-header-avatar aria-hidden="true" hidden>HA</span>
         <span class="header-user-name" data-header-user-name hidden></span>
       </button>
-      <button class="cart-button" type="button" data-cart-open aria-label="Open cart">
+      <button class="cart-button" type="button" data-cart-open>
+        <span class="sr-only">Open cart, </span>
         <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <path d="M5 8h14l-1.1 11.2a1.5 1.5 0 0 1-1.5 1.3H7.6a1.5 1.5 0 0 1-1.5-1.3L5 8z"></path>
           <path d="M9 8V6.5a3 3 0 0 1 6 0V8"></path>
         </svg>
         <span class="cart-count" data-cart-count>0</span>
+        <span class="sr-only"> items</span>
       </button>
     </div>
   </header>
@@ -348,6 +382,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="/script.js?v=6"></script>
+  <script type="module" src="/script.js?v=7"></script>
 </body>
 </html>
