@@ -1,3 +1,5 @@
+import { cleanEnv, sendPaidOrderEmails } from '../../lib/orders.js';
+
 const REFERENCE_REGEX = /^hoa_[a-zA-Z0-9_-]{6,80}$/;
 
 export default async function handler(req, res) {
@@ -6,7 +8,7 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed.' });
   }
 
-  const secretKey = process.env.PAYSTACK_SECRET_KEY;
+  const secretKey = cleanEnv(process.env.PAYSTACK_SECRET_KEY);
   if (!secretKey) {
     return res.status(500).json({ error: 'Payment verification is not configured.' });
   }
@@ -37,10 +39,22 @@ export default async function handler(req, res) {
 
   const data = result.data;
   const paid = data.status === 'success' && data.currency === 'GHS';
+  let emailsSent = false;
+
+  if (paid) {
+    const emailResult = await sendPaidOrderEmails({
+      ...data,
+      reference: String(data.reference || reference)
+    });
+    emailsSent = Boolean(emailResult.sent || emailResult.alreadyNotified);
+  }
+
   return res.status(200).json({
     paid,
     status: String(data.status || 'unknown'),
     reference: String(data.reference || reference),
-    totalGhs: Number.isFinite(Number(data.amount)) ? Number(data.amount) / 100 : null
+    totalGhs: Number.isFinite(Number(data.amount)) ? Number(data.amount) / 100 : null,
+    emailsSent
   });
 }
+

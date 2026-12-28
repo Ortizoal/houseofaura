@@ -751,7 +751,9 @@ async function checkPaymentCallback() {
       cart = [];
       saveCart();
       updateCartUI();
-      paymentBannerText.textContent = `Payment confirmed (${result.reference}). Thank you for shopping with House of Aura — we’ve emailed your confirmation.`;
+      paymentBannerText.textContent = result.emailsSent
+        ? `Payment confirmed (${result.reference}). Thank you for shopping with House of Aura — we’ve emailed your confirmation.`
+        : `Payment confirmed (${result.reference}). Thank you for shopping with House of Aura — please keep your reference handy.`;
     } else {
       paymentBanner.classList.add('is-error');
       paymentBannerText.textContent =
